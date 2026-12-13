@@ -8,13 +8,12 @@ import com.onering.management.entity.OrganizationStatus;
 import com.onering.management.exception.ApiException;
 import com.onering.management.repository.ManagementUserRepository;
 import com.onering.management.repository.OrganizationRepository;
-import org.apache.kafka.common.quota.ClientQuotaAlteration;
+import org.aspectj.weaver.reflect.IReflectionWorld;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -105,9 +104,39 @@ public class OrganizationService {
         organization.setUpdatedAt(LocalDateTime.now());
     }
 
+    public void checkUnique(String name , String slug , Long currentId ){
+        if(organizationRepository.existsByNameIgnoreCase(name)){
+            Organization current = currentId == null ?
+                    null : organizationRepository.findById(currentId).orElse(null);
+
+            if(current == null || !current.getName().equalsIgnoreCase(name)){
+                throw new ApiException(HttpStatus.CONFLICT , "Organization name already exists");
+            }
+        }
+
+        if(organizationRepository.existsByNameIgnoreCase(slug)){
+            Organization current = currentId == null ?
+                    null : organizationRepository.findById(currentId).orElse(null);
+
+            if(current == null || !current.getSlug().equalsIgnoreCase(slug)){
+                throw new ApiException(HttpStatus.CONFLICT, "Organization slug already exists");
+            }
+        }
+    }
+
     private Organization getOrganization(Long id) {
         return organizationRepository.findByIdAndStatusNot(id, OrganizationStatus.DELETED)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Organization not found"));
     }
+
+    //CURD for Tenant
+
+
+    //curd for tenant organization
+    public Organization getOwnOrganization(){
+        return null;
+    }
+
+
 
 }
