@@ -2,7 +2,9 @@ package com.onering.management.service;
 
 import com.onering.management.dto.request.OrganizationRequest;
 import com.onering.management.dto.request.OrganizationStatusRequest;
+import com.onering.management.dto.request.TenantAdminRequest;
 import com.onering.management.dto.response.OrganizationResponse;
+import com.onering.management.dto.response.TenantAdminResponse;
 import com.onering.management.entity.Organization;
 import com.onering.management.entity.OrganizationStatus;
 import com.onering.management.exception.ApiException;
@@ -22,11 +24,13 @@ public class OrganizationService {
     private final OrganizationRepository organizationRepository;
     private final ManagementUserRepository managementUserRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TenantContext tenantContext;
 
-    public OrganizationService(OrganizationRepository organizationRepository, ManagementUserRepository managementUserRepository, PasswordEncoder passwordEncoder) {
+    public OrganizationService(OrganizationRepository organizationRepository, ManagementUserRepository managementUserRepository, PasswordEncoder passwordEncoder, TenantContext tenantContext) {
         this.organizationRepository = organizationRepository;
         this.managementUserRepository = managementUserRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tenantContext = tenantContext;
     }
 
     @Transactional
@@ -133,10 +137,26 @@ public class OrganizationService {
 
 
     //curd for tenant organization
-    public Organization getOwnOrganization(){
-        return null;
+    @Transactional(readOnly = true)
+    public OrganizationResponse getOwnOrganization(){
+        return OrganizationResponse.from(tenantContext.getOrganization());
     }
 
+    @Transactional
+    public OrganizationResponse updateOrganization(TenantAdminRequest request){
+        long startedAt = System.nanoTime();
+
+        Organization organization = tenantContext.getOrganization();
+
+        if(!organization.getName().equalsIgnoreCase(request.getUsername()) && organizationRepository.existsByNameIgnoreCase(request.getUsername())){
+            throw new ApiException(HttpStatus.CONFLICT , "Organization name already present");
+        }
+
+        organization.setName(request.getUsername());
+        organization.setUpdatedAt(LocalDateTime.now());
+
+        return  OrganizationResponse.from(organization);
+    }
 
 
 }
