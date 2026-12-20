@@ -4,21 +4,21 @@ import com.onering.management.dto.request.OrganizationRequest;
 import com.onering.management.dto.request.OrganizationStatusRequest;
 import com.onering.management.dto.request.TenantAdminRequest;
 import com.onering.management.dto.response.OrganizationResponse;
-import com.onering.management.dto.response.TenantAdminResponse;
 import com.onering.management.entity.Organization;
 import com.onering.management.entity.OrganizationStatus;
 import com.onering.management.exception.ApiException;
 import com.onering.management.repository.ManagementUserRepository;
 import com.onering.management.repository.OrganizationRepository;
-import org.aspectj.weaver.reflect.IReflectionWorld;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Service
 public class OrganizationService {
 
     private final OrganizationRepository organizationRepository;

@@ -1,5 +1,7 @@
 package com.onering.management.controller;
 
+import com.onering.management.dto.request.TenantAdminRequest;
+import com.onering.management.dto.request.TenantOrganizationRequest;
 import com.onering.management.dto.response.OrganizationResponse;
 import com.onering.management.service.OrganizationService;
 import jakarta.validation.Valid;
@@ -13,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/tenant/organization")
 public class TenantOrganizationController {
 
-    private  final OrganizationService organizationService;
+    public  final OrganizationService organizationService;
 
     public  TenantOrganizationController(OrganizationService organizationService){
         this.organizationService = organizationService;
@@ -28,7 +30,7 @@ public class TenantOrganizationController {
 
 
     //2. update
-    public ResponseEntity<OrganizationResponse> updateOrganization(@Valid @RequestBody TenantOrganizationRequest request){
+    public ResponseEntity<OrganizationResponse> updateOrganization(@Valid @RequestBody TenantAdminRequest request){
         return  ResponseEntity.ok(organizationService.updateOrganization(request));
     }
 }
